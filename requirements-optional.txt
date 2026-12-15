@@ -1,0 +1,6 @@
+# Optional integration templates only, not required for the tested local workflow.
+# Use compatible cluster/runtime versions documented by your platform.
+pyspark>=3.5,<3.6
+delta-spark>=3.2,<3.3
+kafka-python>=2.0,<3
+# Airflow deployment: use your organization's Airflow 2.x installation and constraints.
