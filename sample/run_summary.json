@@ -1,0 +1,49 @@
+{
+  "report_id": "b758f1e949a54f7e88462c7f268fd6e5",
+  "result": "PUBLISHED",
+  "batches": 7,
+  "batches_new": 7,
+  "audit": {
+    "raw_records": 30423,
+    "applied": 27052,
+    "duplicates": 2273,
+    "stale": 1082,
+    "quarantined": 16
+  },
+  "quarantine_rate": 0.0005259178910692568,
+  "reconciliation_groups": 93,
+  "reconciliation_mismatches": 0,
+  "quality_checks": {
+    "missing_or_ambiguous_dimension": 0,
+    "batch_accounting_breaks": 0,
+    "orphan_bronze_batches": 0,
+    "invalid_active_amounts": 0
+  },
+  "active_transactions": 24752,
+  "tombstones": 248,
+  "published_posted_transactions": 23448,
+  "quality_threshold": 0.01,
+  "currency_summary": [
+    {
+      "currency": "EUR",
+      "txn_count": 2011,
+      "debit_cents": 335662278,
+      "credit_cents": 164733773,
+      "net_cents": -170928505
+    },
+    {
+      "currency": "GBP",
+      "txn_count": 2188,
+      "debit_cents": 360826750,
+      "credit_cents": 189117376,
+      "net_cents": -171709374
+    },
+    {
+      "currency": "USD",
+      "txn_count": 19249,
+      "debit_cents": 3193794651,
+      "credit_cents": 1615691405,
+      "net_cents": -1578103246
+    }
+  ]
+}

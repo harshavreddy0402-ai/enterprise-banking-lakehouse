@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "source_transactions": 25000,
+  "customers": 500,
+  "customer_versions": 600,
+  "accounts": 1500,
+  "batches": 7,
+  "events": 30423,
+  "expected_active_transactions": 24752,
+  "expected_posted_transactions": 23448,
+  "expected_control_groups": 93,
+  "injected_control_mismatch": false
+}
