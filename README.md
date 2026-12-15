@@ -2,6 +2,17 @@
 
 A complete, reproducible **banking migration and financial reporting portfolio project** built with synthetic data. It demonstrates a contract-driven CDC ingestion pipeline, medallion architecture, source-to-target reconciliation, dimensional modeling, quality-gated publication and operational reporting. It is an independent AI-assisted learning project, not production work for a former or current employer.
 
+## Interactive banking analytics application
+
+The repository includes **Meridian**, a complete, multi-page local analytics portal backed by the actual SQLite lakehouse. Generate the data once if needed, then start the local web server:
+
+```bash
+python3 run.py --generate --transactions 25000
+python3 -m portal.app
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your browser. The portal includes Overview, Transactions, Customers, Accounts, Reconciliation, Data Quality, Pipeline Monitor, and Architecture. Search transactions and customers, apply filters, inspect historical records, and download CSV data. All 26 automated tests include six API integration tests. See the [portal guide](portal/README.md). The original standalone report is still supported.
+
 ## Business case
 
 A legacy transaction system is migrating reporting to a lakehouse. Duplicate deliveries, out-of-order updates, deleted transactions and bad input cannot be allowed to distort end-of-day financial reporting. The platform ingests immutable source files, reconstructs current transaction state, validates against independently generated legacy control totals, and publishes reporting tables only when controls pass.
@@ -80,8 +91,9 @@ The test suite also verifies that a failed run preserves the last successfully p
 | Folder | Contents |
 |---|---|
 | `src/` | Deterministic data generator, contracts, transactional CDC engine, report exporter |
+| `portal/` | Local interactive analytics app, read-only API, HTML/CSS/JS and six integration tests |
 | `sql/` | DDL, reconciliation, atomic fact/mart publication, analytical window query |
-| `tests/` | 20 local tests: CDC conflicts, input contract, replay, tombstones, control gate and SCD2 |
+| `tests/` | 20 core tests: CDC conflicts, input contract, replay, tombstones, control gate and SCD2 |
 | `orchestration/` | Airflow 2.x deployment example |
 | `cloud/` | Spark/Delta migration example, Kafka replay adapter, Snowflake reporting SQL, approved-source export |
 | `docs/` | Architecture decisions, data dictionary, operational runbook, interview preparation |
