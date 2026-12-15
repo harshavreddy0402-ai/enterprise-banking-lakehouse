@@ -1,0 +1,19 @@
+name: Banking lakehouse tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -v
+      - run: python run.py --generate --transactions 5000
+      - run: python run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-control-reports
+          path: work/reports/
