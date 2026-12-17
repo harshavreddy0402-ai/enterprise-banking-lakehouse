@@ -57,6 +57,30 @@ coalesce(sum(CASE WHEN f.amount_cents>0 THEN f.amount_cents ELSE 0 END),0) AS cr
 coalesce(sum(f.amount_cents),0) AS net_cents"""
 
 
+def cashflow(conn, params):
+    conditions, values = filters(params)
+    where = " WHERE " + " AND ".join(conditions) if conditions else ""
+    # Filter first so a selected period starts at zero. This is movement, not balance.
+    # Aggregate before windowing: a busy day must count as one observation.
+    return query(conn, f"""
+        WITH daily AS (
+            SELECT f.currency, f.txn_day AS day, {TOTALS}
+            FROM {FACT}{where}
+            GROUP BY f.currency, f.txn_day
+        )
+        SELECT *,
+            sum(net_cents) OVER (
+                PARTITION BY currency ORDER BY day
+                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+            ) AS cumulative_cents,
+            sum(net_cents) OVER (
+                PARTITION BY currency ORDER BY julianday(day)
+                RANGE BETWEEN 6 PRECEDING AND CURRENT ROW
+            ) AS week_cents
+        FROM daily ORDER BY currency, day DESC
+    """, values)
+
+
 class Portal:
     def __init__(self, database):
         self.database = Path(database).resolve()
@@ -71,6 +95,8 @@ class Portal:
     def dispatch(self, conn, route, p):
         latest = query(conn, "SELECT * FROM pipeline_run ORDER BY finished_at DESC LIMIT 1")
         metrics = json.loads(latest[0]["metrics_json"]) if latest else {}
+        if route == "cashflow":
+            return {"rows": cashflow(conn, p)}
         if route == "meta":
             return {"metrics": metrics, "latest": latest[0] if latest else None,
                     "date_range": one(conn, "SELECT min(txn_day) start,max(txn_day) end FROM gold_fact_transaction"),

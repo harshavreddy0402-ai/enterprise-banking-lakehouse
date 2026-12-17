@@ -11,7 +11,7 @@ python3 run.py --generate --transactions 25000
 python3 -m portal.app
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your browser. The portal includes Overview, Transactions, Customers, Accounts, Reconciliation, Data Quality, Pipeline Monitor, and Architecture. Search transactions and customers, apply filters, inspect historical records, and download CSV data. All 26 automated tests include six API integration tests. See the [portal guide](portal/README.md). The original standalone report is still supported.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your browser. The portal includes Overview, Cash flow, Transactions, Customers, Accounts, Reconciliation, Data Quality, Pipeline Monitor, and Architecture. Search transactions and customers, apply filters, inspect historical records, and download CSV data. The suite includes API integration tests. See the [portal guide](portal/README.md). The original standalone report is still supported.
 
 ## Business case
 
@@ -125,3 +125,20 @@ The Spark module produces candidate Delta state and control totals, not certifie
 
 The reference engine is single-writer SQLite, not a distributed production service. The input is a complete source snapshot with immutable batch files; changed dimensions require a versioned rebuild rather than in-place historical mutation. Source event versions are assumed globally ordered per transaction. Same-version differing payloads are defects requiring triage. The local dashboard reports each currency independently; no exchange-rate conversion, fraud inference, or private financial information is used. More details are in [architecture](docs/architecture.md), [data dictionary](docs/data_dictionary.md), and [runbook](docs/runbook.md).
 
+
+## Investigate cash flow
+
+After launching the portal, open [Cash flow](http://127.0.0.1:8765/#cashflow).
+Filter by channel, currency, segment or dates. Compare daily movements, trailing seven-calendar-day net and cumulative movement. These are flows, not balances. Both windows use only the selected period; days with no transactions have no row.
+
+```mermaid
+flowchart LR
+    A[Posted facts] --> B[Filter and join historical customer]
+    B --> C[Daily cents per currency]
+    C --> D[Calendar window]
+    C --> E[Cumulative window]
+    D --> F[Cash flow page]
+    E --> F
+```
+
+Run `python3 -m unittest test_cashflow` to check sparse dates, multiple postings, currency boundaries and filter scope.
