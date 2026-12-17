@@ -47,10 +47,10 @@ async function cashflow(){
     + (rows.length ? metrics([...totals].map(([ccy, value]) =>
         metric(esc(ccy) + " net flow", money(value), "Selected period", value < 0 ? "negative" : "positive"))) : "")
     + panel("Daily movements", table(
-        ["Currency", "Day", "Credits", "Debits", "Net", "7-day net", "Cumulative"],
+        ["Currency", "Day", "Credits", "Debits", "Net", "7-day net", "Cumulative", "Below peak"],
         rows.map(r => [esc(r.currency), esc(r.day), money(r.credit_cents), money(r.debit_cents),
-          money(r.net_cents), money(r.week_cents), money(r.cumulative_cents)]), [2,3,4,5,6]),
-        "Seven calendar days ending on each posted date. Both totals start at the filter boundary and exclude opening balances.");
+          money(r.net_cents), money(r.week_cents), money(r.cumulative_cents), money(r.drawdown_cents)]), [2,3,4,5,6,7]),
+        "Below peak measures the drop from the highest cumulative flow so far, including the zero starting point. The rolling window covers seven calendar days within the filter. No opening balances.");
 }
 const renderers={cashflow,overview,transactions,customers,accounts,reconciliation,quality,pipeline,architecture};
 async function render(){const v=++generation;content.innerHTML='<div class="loading">Loading '+esc(pages[active])+'…</div>';for(const a of document.querySelectorAll("nav a")){a.classList.toggle("active",a.dataset.page===active);a.setAttribute("aria-current",a.dataset.page===active?"page":"false")}$("#crumb").textContent=pages[active];try{const h=await renderers[active]();if(v!==generation)return;content.innerHTML=h;const f=$("#filters");if(f)f.addEventListener("submit",e=>{e.preventDefault();params=Object.fromEntries(new FormData(f));params.page=1;render()})}catch(err){if(v===generation)content.innerHTML=head("Unable to load data",err.message)+panel("Restart the local pipeline",'<div class="codeblock">python3 run.py --generate --transactions 25000\npython3 -m portal.app</div>')}}

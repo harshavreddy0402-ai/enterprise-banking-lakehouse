@@ -27,6 +27,17 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(last["week_cents"], -20)
         self.assertEqual(last["cumulative_cents"], 55)
 
+    def test_drawdown_does_not_look_ahead_or_mix_currencies(self):
+        euro, last, previous, first = cashflow(self.db, {})
+        self.assertEqual([r["drawdown_cents"] for r in (first, previous, last, euro)],
+                         [0, 0, 30, 0])
+
+    def test_initial_loss_and_recovery(self):
+        self.db.execute("INSERT INTO gold_fact_transaction VALUES (2,'2026-01-09','USD',40)")
+        gain, loss = cashflow(self.db, {"segment":["Business"]})
+        self.assertEqual(loss["drawdown_cents"], 30)
+        self.assertEqual(gain["drawdown_cents"], 0)
+
     def test_filter_before_running_total(self):
         rows = cashflow(self.db, {"currency":["USD"], "start":["2026-01-02"],
                                   "segment":["Retail"]})

@@ -67,7 +67,7 @@ def cashflow(conn, params):
             SELECT f.currency, f.txn_day AS day, {TOTALS}
             FROM {FACT}{where}
             GROUP BY f.currency, f.txn_day
-        )
+        ), movements AS (
         SELECT *,
             sum(net_cents) OVER (
                 PARTITION BY currency ORDER BY day
@@ -77,7 +77,14 @@ def cashflow(conn, params):
                 PARTITION BY currency ORDER BY julianday(day)
                 RANGE BETWEEN 6 PRECEDING AND CURRENT ROW
             ) AS week_cents
-        FROM daily ORDER BY currency, day DESC
+        FROM daily
+        )
+        -- Include the zero starting point: a debit on day one is already a decline.
+        SELECT *, max(0, max(cumulative_cents) OVER (
+            PARTITION BY currency ORDER BY day
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        )) - cumulative_cents AS drawdown_cents
+        FROM movements ORDER BY currency, day DESC
     """, values)
 
 

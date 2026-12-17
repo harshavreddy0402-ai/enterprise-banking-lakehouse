@@ -142,3 +142,7 @@ flowchart LR
 ```
 
 Run `python3 -m unittest test_cashflow` to check sparse dates, multiple postings, currency boundaries and filter scope.
+
+### How far below peak is the current flow?
+
+The **Below peak** column tracks each currency independently. Starting at zero, daily net flows of -30, +40, -5 cents produce cumulative flows of -30, 10, 5 and declines of 30, 0, 5 cents. Future highs never change past results. Filtering changes the starting point. This is not a measure of account solvency.
